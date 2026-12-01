@@ -14,15 +14,14 @@
   --awning-red:#c0392b; --awning-white:#fffdf7;
 }
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+html,body{margin:0;padding:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
 
 /* ============================================================
    MENÚ PRINCIPAL (PANTALLA D'INICI)
    ============================================================ */
-.menu-screen{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at top,#fff8e7 0%,#e6d5b8 100%);display:flex;align-items:center;justify-content:center;padding:16px;transition:opacity .4s,transform .4s}
+.menu-screen{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at top,#fff8e7 0%,#e6d5b8 100%);display:flex;align-items:center;justify-content:center;padding:16px;transition:opacity .4s,transform .4s;overflow-y:auto}
 .menu-screen.hidden{opacity:0;pointer-events:none;transform:scale(1.04)}
 .menu-card{background:#fff;border:4px solid var(--reg);border-radius:24px;max-width:860px;width:100%;padding:24px 28px;box-shadow:0 16px 40px rgba(0,0,0,.22);display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:stretch}
-@media (max-width:740px){.menu-card{grid-template-columns:1fr;max-height:95vh;overflow-y:auto}}
 
 .menu-left{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .menu-title{display:flex;align-items:center;gap:12px}
@@ -59,7 +58,7 @@ html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background
 .shutter-curtain{position:fixed;inset:0;z-index:190;pointer-events:none;display:flex;flex-direction:column;transform:translateY(-100%)}
 .shutter-curtain.animating{animation:openShutter 1.25s cubic-bezier(.45,.05,.55,.95) forwards}
 .shutter-slats{flex:1;background:repeating-linear-gradient(180deg,#7f8c8d 0px,#95a5a6 18px,#566573 20px,#7f8c8d 22px);border-bottom:10px solid #2c3e50;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.5)}
-.shutter-sign{background:#fff3b0;border:4px solid #c0392b;color:#c0392b;padding:14px 32px;border-radius:16px;font-size:2rem;font-weight:900;letter-spacing:.08em;transform:rotate(-2deg);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.shutter-sign{background:#fff3b0;border:4px solid #c0392b;color:#c0392b;padding:14px 32px;border-radius:16px;font-size:2rem;font-weight:900;letter-spacing:.08em;transform:rotate(-2deg);box-shadow:0 8px 20px rgba(0,0,0,.3);text-align:center}
 
 @keyframes openShutter{
   0%{transform:translateY(0%)}
@@ -68,16 +67,15 @@ html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background
 }
 
 /* ============================================================
-   ESTRUCTURA SENSE SCROLL (100VH COMPACTE)
+   ESTRUCTURA DESKTOP (100VH COMPACTE)
    ============================================================ */
-.app-shell{display:flex;flex-direction:column;height:100vh;width:100vw;padding:8px 14px 10px;gap:8px;max-width:1440px;margin:0 auto}
+.app-shell{display:flex;flex-direction:column;height:100vh;height:100dvh;width:100vw;padding:8px 14px 10px;gap:8px;max-width:1440px;margin:0 auto}
 
 /* Barra superior minimalista */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--stall);border:2px solid var(--reg);border-radius:12px;padding:6px 12px;flex-shrink:0;box-shadow:0 3px 0 rgba(0,0,0,.06)}
 .client-strip{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .avatar{font-size:1.85rem;background:var(--tag);border:2px solid #d4b830;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .quest-msg{font-size:.98rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:950px){.quest-msg{white-space:normal;font-size:.88rem}}
 .frac-pill{display:inline-block;background:#e8f4fd;border:1px solid #90caf9;color:#0d47a1;font-weight:800;padding:0 6px;border-radius:5px;font-family:"Courier New",monospace}
 
 .hud-group{display:flex;align-items:center;gap:8px;flex-shrink:0}
@@ -90,6 +88,11 @@ html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background
 .btn-icon:hover{background:var(--reg-light)}
 .btn-icon.tut{background:#27ae60;border-color:#219a52}
 .btn-icon.pause{background:#e67e22;border-color:#d35400}
+
+/* Barra de pestanyes exclusives per a Mòbil (oculta en ordinador) */
+.mobile-tabs{display:none;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0}
+.m-tab{font:inherit;font-weight:800;font-size:.95rem;padding:8px 10px;border-radius:10px;border:2px solid var(--reg);background:#fff;color:var(--reg-dark);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+.m-tab.active{background:var(--reg);color:#fff;box-shadow:0 3px 0 var(--reg-dark)}
 
 /* Zona central en 2 columnes que ocupa exactament l'alçada restant */
 .workspace{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;flex:1;min-height:0}
@@ -163,14 +166,12 @@ html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background
 .bill{background:#a3e4d7;border:1px solid #48c9b0;color:#0e6251;font-weight:800;font-size:.65rem;padding:1px 6px;border-radius:3px}
 
 /* ============================================================
-   TUTORIAL AMB POSICIONAMENT AL LATERAL CONTRARI (MAI TAPA!)
+   TUTORIAL AMB POSICIONAMENT ADAPTATIU
    ============================================================ */
 .tut-backdrop{position:fixed;inset:0;background:rgba(15,23,30,.58);z-index:120;display:none;pointer-events:auto}
 .tut-backdrop.active{display:block}
-.tut-card{position:fixed;z-index:125;background:#fff;color:#222;width:min(440px,90vw);border-radius:18px;padding:18px 20px;box-shadow:0 16px 40px rgba(0,0,0,.45);border:4px solid #e67e22;transition:all .3s ease}
-/* Quan ressaltem la parada (esquerra), el quadre va a la dreta */
+.tut-card{position:fixed;z-index:125;background:#fff;color:#222;width:min(440px,92vw);border-radius:18px;padding:18px 20px;box-shadow:0 16px 40px rgba(0,0,0,.45);border:4px solid #e67e22;transition:all .3s ease}
 .tut-card.pos-right{right:24px;top:50%;transform:translateY(-50%)}
-/* Quan ressaltem la caixa (dreta), el quadre va a l'esquerra */
 .tut-card.pos-left{left:24px;top:50%;transform:translateY(-50%)}
 
 .tut-badge{background:#e67e22;color:#fff;font-weight:800;font-size:.76rem;padding:3px 9px;border-radius:99px;display:inline-block;margin-bottom:6px;text-transform:uppercase}
@@ -188,7 +189,7 @@ html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background
 .tut-arrow{position:fixed;z-index:126;font-size:2.6rem;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));animation:bounceArrow .7s infinite alternate;display:none}
 
 /* ============================================================
-   MODALS DE PAUSA I FINAL DE PARTIDA (GUARDAR RÀNQUING)
+   MODALS DE PAUSA I FINAL DE PARTIDA
    ============================================================ */
 .modal-overlay{position:fixed;inset:0;background:rgba(15,23,30,.75);z-index:150;display:none;align-items:center;justify-content:center;padding:16px}
 .modal-overlay.active{display:flex}
@@ -197,13 +198,60 @@ html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background
 .modal-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .name-input{width:100%;font:inherit;font-size:1.1rem;font-weight:700;padding:10px 12px;border:2px solid var(--reg);border-radius:10px;text-align:center;margin-top:8px}
 
+/* ============================================================
+   ADAPTACIÓ AUTOMÀTICA PER A MÒBIL I PANTALLES ESTRETES (body.is-mobile)
+   ============================================================ */
+body.is-mobile .menu-screen{align-items:flex-start;padding:10px}
+body.is-mobile .menu-card{grid-template-columns:1fr;padding:16px;gap:16px;border-radius:18px;margin:auto 0}
+body.is-mobile .menu-title .logo{font-size:2.4rem}
+body.is-mobile .menu-title h1{font-size:1.45rem}
+body.is-mobile .rank-list{max-height:170px}
+
+body.is-mobile .app-shell{padding:6px 8px 8px;gap:6px}
+body.is-mobile .topbar{flex-direction:column;align-items:stretch;padding:6px 10px;gap:6px}
+body.is-mobile .quest-msg{white-space:normal;font-size:.86rem;line-height:1.25}
+body.is-mobile .avatar{width:34px;height:34px;font-size:1.45rem}
+body.is-mobile .hud-group{justify-content:space-between;flex-wrap:wrap;gap:4px}
+body.is-mobile .pill{padding:3px 7px;font-size:.8rem}
+body.is-mobile .btn-icon{padding:5px 8px;font-size:.8rem}
+
+body.is-mobile .mobile-tabs{display:grid}
+body.is-mobile .workspace{grid-template-columns:1fr;display:flex;flex-direction:column}
+body.is-mobile .stall,
+body.is-mobile .register-col{display:none;flex:1;min-height:0}
+body.is-mobile[data-mobile-view="stall"] .stall{display:flex}
+body.is-mobile[data-mobile-view="register"] .register-col{display:flex}
+
+body.is-mobile .grid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:6px}
+body.is-mobile .item .svg-ico{width:30px;height:30px;margin-top:6px}
+body.is-mobile .item .nom{font-size:.82rem}
+body.is-mobile .item .pr{font-size:.72rem}
+body.is-mobile .item .badge{font-size:.7rem;top:3px;right:3px;padding:1px 4px}
+
+body.is-mobile .reg{padding:8px 10px 10px}
+body.is-mobile .reg-top-row{grid-template-columns:0.85fr 1.35fr;gap:6px;margin-bottom:5px}
+body.is-mobile .visor-lcd strong{font-size:1.15rem}
+body.is-mobile .ticket-paper{font-size:.76rem;max-height:58px;padding:5px 7px}
+body.is-mobile .screen{padding:4px 8px;margin-bottom:5px}
+body.is-mobile .screen-line{font-size:.78rem}
+body.is-mobile .field-box input{font-size:1.1rem;padding:4px 6px}
+body.is-mobile .keys{gap:5px;padding:5px;margin-bottom:5px}
+body.is-mobile .keys button{font-size:1.15rem}
+body.is-mobile .pay{padding:9px;font-size:1.05rem}
+body.is-mobile .cash-drawer-wrap{height:22px}
+
+body.is-mobile .tut-card,
+body.is-mobile .tut-card.pos-left,
+body.is-mobile .tut-card.pos-right{left:50%;right:auto;top:auto;bottom:14px;transform:translateX(-50%);width:94vw;padding:14px 16px}
+body.is-mobile .shutter-sign{font-size:1.4rem;padding:10px 20px}
+
 @keyframes printTicket{0%{transform:translateY(-16px);opacity:0}100%{transform:translateY(0);opacity:1}}
 @keyframes popIn{0%{transform:scale(.88);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes bounceArrow{0%{transform:translateY(0)}100%{transform:translateY(-10px)}}
 </style>
 </head>
-<body>
+<body data-mobile-view="register">
 
 <!-- PERSIANA ANIMADA D'OBRIR LA PARADA -->
 <div class="shutter-curtain" id="shutterCurtain">
@@ -268,7 +316,7 @@ html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background
   </div>
 </div>
 
-<!-- PANTALLA PRINCIPAL DE JOC (100VH SENSE SCROLL) -->
+<!-- PANTALLA PRINCIPAL DE JOC -->
 <div class="app-shell">
   <!-- Barra superior -->
   <header class="topbar">
@@ -284,6 +332,12 @@ html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background
       <button type="button" class="btn-icon pause" id="btnPause">⏸️ Pausa</button>
     </div>
   </header>
+
+  <!-- Pestanyes de canvi ràpid (només visibles en mòbil) -->
+  <nav class="mobile-tabs" id="mobileTabs" aria-label="Canvi de vista">
+    <button type="button" class="m-tab" id="tabStall" data-view="stall">🧺 Parada (Preus)</button>
+    <button type="button" class="m-tab active" id="tabRegister" data-view="register">🧮 Caixa Registradora</button>
+  </nav>
 
   <!-- Espai de treball -->
   <main class="workspace">
@@ -346,7 +400,7 @@ html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background
   </main>
 </div>
 
-<!-- TUTORIAL INTERACTIU SENSE TAPAR -->
+<!-- TUTORIAL INTERACTIU -->
 <div class="tut-backdrop" id="tutBackdrop"></div>
 <div class="tut-arrow" id="tutArrow">⬇️</div>
 <div class="tut-card pos-right" id="tutCard" style="display:none">
@@ -388,6 +442,33 @@ html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background
 
 <script>
 /* ============================================================
+   DETECCIÓ AUTOMÀTICA DE DISPOSITIU (MÒBIL VS ORDINADOR)
+   ============================================================ */
+function detectarDispositiu() {
+  const esMobilUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  const esPantallaEstreta = window.innerWidth <= 820;
+  const esMobil = esMobilUA || esPantallaEstreta;
+  document.body.classList.toggle("is-mobile", esMobil);
+  document.body.classList.toggle("is-desktop", !esMobil);
+}
+detectarDispositiu();
+window.addEventListener("resize", detectarDispositiu);
+
+function canviarVistaMobil(vista) {
+  document.body.setAttribute("data-mobile-view", vista);
+  document.querySelectorAll(".m-tab").forEach(tab => {
+    tab.classList.toggle("active", tab.dataset.view === vista);
+  });
+}
+
+document.querySelectorAll(".m-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    playSound("key");
+    canviarVistaMobil(tab.dataset.view);
+  });
+});
+
+/* ============================================================
    SO HÀPTIC I VIBRACIÓ (WEB AUDIO API SINTÈTIC SENSE FITXERS)
    ============================================================ */
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -422,7 +503,6 @@ function playSound(type) {
       osc.connect(gain); gain.connect(audioCtx.destination);
       osc.start(now); osc.stop(now + 0.13);
     } else if (type === "cash") {
-      // So de caixa registradora "Ka-ching!"
       if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
       [987.77, 1318.51].forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
@@ -450,7 +530,7 @@ function playSound(type) {
 }
 
 /* ============================================================
-   IL·LUSTRACIONS SVG PERSONALITZADES (MÉS BONIQUES I REALS)
+   IL·LUSTRACIONS SVG PERSONALITZADES
    ============================================================ */
 const SVGS = {
   tomaquet: `<svg viewBox="0 0 64 64"><circle cx="32" cy="35" r="22" fill="#e74c3c"/><ellipse cx="24" cy="28" rx="6" ry="3" transform="rotate(-25 24 28)" fill="#ff8a80" opacity=".7"/><path d="M32 15 L26 8 L30 16 L20 14 L29 19 L22 25 L32 20 L42 25 L35 19 L44 14 L34 16 L38 8 Z" fill="#27ae60"/></svg>`,
@@ -632,6 +712,9 @@ PRODUCTES.forEach((p, i) => {
   b.addEventListener("click", () => {
     playSound("select");
     seleccionarProducteManual(i);
+    if (document.body.classList.contains("is-mobile") && mode === "lliure") {
+      canviarVistaMobil("register");
+    }
   });
   grid.appendChild(b);
 });
@@ -688,6 +771,9 @@ function nivellActual() {
 function generarNovaComanda() {
   intents = 0;
   tancarCalaix();
+  if (document.body.classList.contains("is-mobile")) {
+    canviarVistaMobil("register");
+  }
   const niv = nivellActual();
   $("hudDiff").style.display = (mode === "joc" && encerts >= 10) ? "flex" : "none";
   $("qAvatar").textContent = AVATARS[Math.floor(Math.random() * AVATARS.length)];
@@ -955,7 +1041,6 @@ function iniciarPartida() {
   encerts = 0;
   segons = 120;
 
-  // En mode partida ocultem opcions d'altres modes per no distreure
   $("hudTimer").style.display = "flex";
   $("hudScore").style.display = "flex";
   $("lblModeBadge").textContent = `Partida · Nivell ${nivellTriat}`;
@@ -985,6 +1070,9 @@ function iniciarLliure() {
   $("lblModeBadge").textContent = `Mode Lliure · Nivell ${nivellTriat}`;
   $("qAvatar").textContent = "🛒";
   $("qText").innerHTML = `<strong>Mode Lliure:</strong> Clica un producte de la parada i practica sense límit de temps.`;
+  if (document.body.classList.contains("is-mobile")) {
+    canviarVistaMobil("stall");
+  }
   seleccionarProducteManual(0);
 }
 
@@ -1041,14 +1129,15 @@ $("btnExitToMenu").addEventListener("click", () => {
 });
 
 /* ============================================================
-   TUTORIAL AMB POSICIONAMENT AL LATERAL CONTRARI (MAI TAPA!)
+   TUTORIAL INTERACTIU ADAPTAT A MÒBIL I ORDINADOR
    ============================================================ */
 const PASSOS_TUTORIAL = [
   {
     titol: "1. Mira la comanda i l'oferta",
     target: "stallSection",
-    cardSide: "pos-right", // Ressalta esquerra -> Quadre explicació a la DRETA
-    html: `<p>A la parada (assenyalada a l'esquerra) cada producte té un <strong>preu</strong> i una etiqueta groga amb la <strong>fracció de descompte</strong>.</p>
+    mobileView: "stall",
+    cardSide: "pos-right",
+    html: `<p>A la parada cada producte té un <strong>preu</strong> i una etiqueta groga amb la <strong>fracció de descompte</strong>.</p>
            <div class="math-board">
              <div>Exemple: El client vol <strong>3/4 kg</strong> de 🍅 Tomàquets.</div>
              <div>Preu: <strong>4,00 €/kg</strong> | Descompte: <strong>1/4</strong></div>
@@ -1057,7 +1146,8 @@ const PASSOS_TUTORIAL = [
   {
     titol: "2. Calcula el preu sense descompte",
     target: "screenBox",
-    cardSide: "pos-left", // Ressalta dreta -> Quadre explicació a l'ESQUERRA
+    mobileView: "register",
+    cardSide: "pos-left",
     html: `<p>Per calcular la fracció d'un preu, <strong>multiplica pel número de dalt</strong> i <strong>divideix pel de baix</strong>:</p>
            <div class="math-board">
              <div><strong>3/4</strong> de 4,00 € = (4,00 × 3) ÷ 4</div>
@@ -1067,7 +1157,8 @@ const PASSOS_TUTORIAL = [
   {
     titol: "3. Calcula el descompte i resta'l",
     target: "fieldsBox",
-    cardSide: "pos-left", // Ressalta dreta -> Quadre explicació a l'ESQUERRA
+    mobileView: "register",
+    cardSide: "pos-left",
     html: `<p>Ara calcula la fracció de descompte sobre els <strong>3,00 €</strong> i resta-la:</p>
            <div class="math-board">
              <div>Descompte (<strong>1/4</strong> de 3,00 €) = 3,00 ÷ 4 = <strong>0,75 €</strong></div>
@@ -1077,7 +1168,8 @@ const PASSOS_TUTORIAL = [
   {
     titol: "4. Escriu el total i cobra!",
     target: "registerSection",
-    cardSide: "pos-left", // Ressalta dreta -> Quadre explicació a l'ESQUERRA
+    mobileView: "register",
+    cardSide: "pos-left",
     html: `<p>Escriu <strong>2,25</strong> a la casella verda de <em>Preu FINAL a pagar</em> i prem <strong>Cobrar i obrir caixa</strong>.</p>
            <p>Si en Mode Partida superes els <strong>10 clients</strong>, els reptes es tornaran més difícils!</p>`
   }
@@ -1088,6 +1180,11 @@ let pasTut = 0;
 function mostrarPasTut(idx) {
   pasTut = idx;
   const p = PASSOS_TUTORIAL[pasTut];
+
+  if (document.body.classList.contains("is-mobile") && p.mobileView) {
+    canviarVistaMobil(p.mobileView);
+  }
+
   const card = $("tutCard");
   $("tutBadge").textContent = `Pas ${pasTut + 1} de ${PASSOS_TUTORIAL.length}`;
   $("tutTitle").textContent = p.titol;
@@ -1095,7 +1192,6 @@ function mostrarPasTut(idx) {
   $("tutPrev").style.visibility = pasTut === 0 ? "hidden" : "visible";
   $("tutNext").textContent = pasTut === PASSOS_TUTORIAL.length - 1 ? "Entesos! ✔" : "Següent →";
 
-  // Posiciona el quadre al lateral contrari perquè no tapi mai l'element ressaltat
   card.classList.remove("pos-left", "pos-right");
   card.classList.add(p.cardSide);
   card.style.display = "block";
@@ -1107,9 +1203,13 @@ function mostrarPasTut(idx) {
   if (targetEl) {
     targetEl.classList.add("tut-highlight");
     const r = targetEl.getBoundingClientRect();
-    arrow.style.display = "block";
-    arrow.style.left = Math.min(window.innerWidth - 50, Math.max(16, r.left + r.width / 2 - 18)) + "px";
-    arrow.style.top = Math.max(8, r.top - 42) + "px";
+    if (r.width > 0 && r.height > 0) {
+      arrow.style.display = "block";
+      arrow.style.left = Math.min(window.innerWidth - 50, Math.max(16, r.left + r.width / 2 - 18)) + "px";
+      arrow.style.top = Math.max(8, r.top - 36) + "px";
+    } else {
+      arrow.style.display = "none";
+    }
   } else {
     arrow.style.display = "none";
   }
