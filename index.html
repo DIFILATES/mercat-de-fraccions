@@ -287,6 +287,7 @@ body.is-mobile .shutter-sign{font-size:1.4rem;padding:10px 20px}
             <div><b>Nivell 3 · Mestre del Mercat</b><small>Comandes dobles: suma 2 productes amb descompte!</small></div>
             <span>🌳</span>
           </button>
+          
         </div>
       </div>
 
@@ -328,6 +329,7 @@ body.is-mobile .shutter-sign{font-size:1.4rem;padding:10px 20px}
       <div class="pill timer" id="hudTimer">⏱️ 02:00</div>
       <div class="pill" id="hudScore">⭐ Clients: 0</div>
       <div class="pill diff" id="hudDiff" style="display:none">🔥 +Dificultat</div>
+      <button type="button" class="btn-icon" id="btnMusic" style="background:#8e44ad;border-color:#6c3483">🎵 Música</button>
       <button type="button" class="btn-icon tut" id="btnTut">🎓 Ajuda</button>
       <button type="button" class="btn-icon pause" id="btnPause">⏸️ Pausa</button>
     </div>
@@ -1238,7 +1240,62 @@ $("tutNext").addEventListener("click", () => {
   if (pasTut < PASSOS_TUTORIAL.length - 1) mostrarPasTut(pasTut + 1);
   else tancarTutorial();
 });
+/* ============================================================
+   MÚSICA DE FONS SINTÈTICA (SENSE ARXIUS EXTERNS)
+   ============================================================ */
+let musicaActiva = true;
+let musicaInterval = null;
+let notaIndex = 0;
 
+// Melodia alegre en Do Major (freqüències en Hz, 0 = silenci)
+const MELODIA = [
+  523.25, 659.25, 783.99, 659.25,  // Do Mi Sol Mi
+  587.33, 698.46, 880.00, 698.46,  // Re Fa La Fa
+  523.25, 659.25, 783.99, 1046.50, // Do Mi Sol Do(alt)
+  783.99, 659.25, 587.33, 0        // Sol Mi Re (pausa)
+];
+
+function tocarNotaFons() {
+  if (!musicaActiva || pausat || !enPartida && mode !== "lliure") return;
+  try {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const freq = MELODIA[notaIndex % MELODIA.length];
+    notaIndex++;
+    if (freq > 0) {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.035, now); // Volum suau perquè no molesti
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    }
+  } catch (e) {}
+}
+
+function arrencarMusica() {
+  if (musicaInterval) clearInterval(musicaInterval);
+  musicaInterval = setInterval(tocarNotaFons, 320);
+}
+
+$("btnMusic").addEventListener("click", () => {
+  musicaActiva = !musicaActiva;
+  $("btnMusic").textContent = musicaActiva ? "🎵 Música" : "🔇 Silenci";
+  $("btnMusic").style.opacity = musicaActiva ? "1" : "0.65";
+  if (musicaActiva) arrencarMusica();
+});
+
+// Arrenca la música en clicar qualsevol botó d'inici del menú
+["startGameBtn", "startFreeBtn", "menuTutBtn"].forEach(id => {
+  $(id).addEventListener("click", () => {
+    if (musicaActiva) arrencarMusica();
+  });
+});
 // Inicialitzar rànquing en arrencar
 renderRanking();
 </script>
