@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>La Caixa del Mercat · Fraccions</title>
+<style>
+:root{
+  --bg:#f2e8d5; --stall:#fffef9; --ink:#26221e; --muted:#6e6559; --line:#d8cbb4;
+  --reg:#2c3e50; --reg-light:#3c546b; --reg-dark:#18232e;
+  --screen:#0f1e13; --lcd:#76ff76; --lcd-dim:#388e3c;
+  --key:#f7f4ed; --key-ink:#1f1d1a; --key-shadow:#9c9282;
+  --ok:#1b7a3c; --okbg:#def5e5; --ko:#b5241c; --kobg:#fce4e2; --tag:#ffef8a;
+  --awning-red:#c0392b; --awning-white:#fffdf7;
+}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+
+/* ============================================================
+   MENÚ PRINCIPAL (PANTALLA D'INICI)
+   ============================================================ */
+.menu-screen{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at top,#fff8e7 0%,#e6d5b8 100%);display:flex;align-items:center;justify-content:center;padding:16px;transition:opacity .4s,transform .4s}
+.menu-screen.hidden{opacity:0;pointer-events:none;transform:scale(1.04)}
+.menu-card{background:#fff;border:4px solid var(--reg);border-radius:24px;max-width:860px;width:100%;padding:24px 28px;box-shadow:0 16px 40px rgba(0,0,0,.22);display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:stretch}
+@media (max-width:740px){.menu-card{grid-template-columns:1fr;max-height:95vh;overflow-y:auto}}
+
+.menu-left{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.menu-title{display:flex;align-items:center;gap:12px}
+.menu-title .logo{font-size:3.2rem;filter:drop-shadow(0 4px 6px rgba(0,0,0,.15))}
+.menu-title h1{margin:0;font-size:1.85rem;color:var(--reg-dark);line-height:1.1}
+.menu-title p{margin:4px 0 0;color:var(--muted);font-size:.98rem}
+
+.menu-section-lbl{font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;display:block}
+.level-pills{display:grid;grid-template-columns:1fr;gap:8px}
+.lvl-btn{text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#faf7f0;cursor:pointer;font:inherit;transition:all .15s;display:flex;justify-content:space-between;align-items:center}
+.lvl-btn:hover{border-color:var(--reg);transform:translateX(3px)}
+.lvl-btn.selected{border-color:#e67e22;background:#fff6eb;box-shadow:0 0 0 3px rgba(230,126,34,.25)}
+.lvl-btn b{display:block;font-size:1rem;color:var(--reg-dark)}
+.lvl-btn small{color:var(--muted);font-size:.84rem}
+
+.menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.btn-big{font:inherit;font-weight:800;font-size:1.05rem;padding:14px 12px;border-radius:14px;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .08s,box-shadow .1s}
+.btn-big:active{transform:translateY(3px)}
+.btn-play{background:linear-gradient(180deg,#2ecc71,#27ae60);color:#fff;box-shadow:0 5px 0 #196f3d}
+.btn-free{background:linear-gradient(180deg,#3498db,#2980b9);color:#fff;box-shadow:0 5px 0 #1b4f72}
+.btn-tut-menu{grid-column:span 2;background:#f39c12;color:#fff;box-shadow:0 4px 0 #b9770e;padding:10px;flex-direction:row;justify-content:center;font-size:.98rem}
+
+/* Rànquing al menú */
+.ranking-box{background:#f8f5ee;border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column}
+.ranking-box h3{margin:0 0 10px;font-size:1.1rem;color:var(--reg-dark);display:flex;align-items:center;justify-content:space-between}
+.rank-list{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:260px}
+.rank-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;font-size:.9rem}
+.rank-item.top1{border-color:#f1c40f;background:#fffdf0;font-weight:700}
+.rank-empty{color:var(--muted);font-size:.9rem;text-align:center;margin:auto 0;padding:20px 10px}
+
+/* ============================================================
+   PERSIANA ANIMADA D'OBRIR LA PARADA
+   ============================================================ */
+.shutter-curtain{position:fixed;inset:0;z-index:190;pointer-events:none;display:flex;flex-direction:column;transform:translateY(-100%)}
+.shutter-curtain.animating{animation:openShutter 1.25s cubic-bezier(.45,.05,.55,.95) forwards}
+.shutter-slats{flex:1;background:repeating-linear-gradient(180deg,#7f8c8d 0px,#95a5a6 18px,#566573 20px,#7f8c8d 22px);border-bottom:10px solid #2c3e50;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.shutter-sign{background:#fff3b0;border:4px solid #c0392b;color:#c0392b;padding:14px 32px;border-radius:16px;font-size:2rem;font-weight:900;letter-spacing:.08em;transform:rotate(-2deg);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+
+@keyframes openShutter{
+  0%{transform:translateY(0%)}
+  25%{transform:translateY(0%)}
+  100%{transform:translateY(-105%)}
+}
+
+/* ============================================================
+   ESTRUCTURA SENSE SCROLL (100VH COMPACTE)
+   ============================================================ */
+.app-shell{display:flex;flex-direction:column;height:100vh;width:100vw;padding:8px 14px 10px;gap:8px;max-width:1440px;margin:0 auto}
+
+/* Barra superior minimalista */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--stall);border:2px solid var(--reg);border-radius:12px;padding:6px 12px;flex-shrink:0;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.client-strip{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.avatar{font-size:1.85rem;background:var(--tag);border:2px solid #d4b830;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.quest-msg{font-size:.98rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:950px){.quest-msg{white-space:normal;font-size:.88rem}}
+.frac-pill{display:inline-block;background:#e8f4fd;border:1px solid #90caf9;color:#0d47a1;font-weight:800;padding:0 6px;border-radius:5px;font-family:"Courier New",monospace}
+
+.hud-group{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.pill{background:#f3ede0;border:2px solid var(--line);padding:4px 10px;border-radius:8px;font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:5px}
+.pill.timer{background:#fff3cd;border-color:#ffc107;color:#856404;font-family:"Courier New",monospace;font-size:1rem}
+.pill.timer.urgent{background:#f8d7da;border-color:#dc3545;color:#721c24;animation:pulse .8s infinite}
+.pill.diff{background:#fdebd0;border-color:#e67e22;color:#a04000}
+
+.btn-icon{font:inherit;font-weight:800;font-size:.86rem;padding:6px 11px;border-radius:8px;border:2px solid var(--reg);background:var(--reg);color:#fff;cursor:pointer;display:flex;align-items:center;gap:5px}
+.btn-icon:hover{background:var(--reg-light)}
+.btn-icon.tut{background:#27ae60;border-color:#219a52}
+.btn-icon.pause{background:#e67e22;border-color:#d35400}
+
+/* Zona central en 2 columnes que ocupa exactament l'alçada restant */
+.workspace{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;flex:1;min-height:0}
+
+/* PARADA DE MERCAT COMPACTA AMB TENDAL RATLLAT */
+.stall{background:var(--stall);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.awning{height:18px;background:repeating-linear-gradient(90deg,var(--awning-red) 0px,var(--awning-red) 28px,var(--awning-white) 28px,var(--awning-white) 56px);border-bottom:3px solid #922b21;flex-shrink:0;box-shadow:0 3px 6px rgba(0,0,0,.12)}
+.stall-sub{padding:5px 12px 2px;display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;flex-shrink:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:8px;padding:6px 10px 10px;flex:1;min-height:0}
+
+.item{position:relative;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:4px;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .08s,border-color .15s,box-shadow .15s;min-height:0}
+.item:hover{border-color:var(--reg);transform:translateY(-2px)}
+.item:active{transform:scale(.95)}
+.item[aria-pressed="true"]{border-color:#e67e22;background:#fff9f0;box-shadow:0 0 0 3px rgba(230,126,34,.35)}
+.item .badge{position:absolute;top:5px;right:5px;background:var(--tag);color:#222;border:1px solid #d4b830;font-weight:800;font-size:.78rem;padding:1px 5px;border-radius:5px;font-family:"Courier New",monospace}
+.item .svg-ico{width:clamp(34px,4.5vh,48px);height:clamp(34px,4.5vh,48px);display:flex;align-items:center;justify-content:center;margin-top:4px}
+.item .nom{font-weight:800;font-size:.9rem;line-height:1.1}
+.item .pr{font-size:.78rem;color:var(--muted);font-weight:700}
+
+/* CAIXA REGISTRADORA COMPACTA */
+.register-col{display:flex;flex-direction:column;min-height:0}
+.reg{background:linear-gradient(180deg,var(--reg-light) 0%,var(--reg) 16%,var(--reg-dark) 100%);border-radius:16px 16px 8px 8px;padding:10px 14px 12px;box-shadow:0 6px 0 #111921,0 12px 20px rgba(0,0,0,.3);color:#fff;border:2px solid #4a6885;display:flex;flex-direction:column;justify-content:space-between;flex:1;min-height:0;position:relative;z-index:2}
+
+/* Visor + Tiquet en fila superior compacta */
+.reg-top-row{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;align-items:stretch;margin-bottom:6px;flex-shrink:0}
+.visor-box{background:#18222b;border:3px solid #566573;border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;justify-content:center}
+.visor-lcd{background:var(--screen);border:2px solid #09110b;border-radius:5px;padding:4px 8px;font-family:"Courier New",monospace;color:var(--lcd);text-shadow:0 0 6px rgba(118,255,118,.4);text-align:right}
+.visor-lcd small{display:block;font-size:.66rem;color:var(--lcd-dim);text-align:left;text-transform:uppercase}
+.visor-lcd strong{font-size:1.35rem;letter-spacing:.5px}
+
+.ticket-paper{background:#fffef8;color:#222;border-radius:4px 4px 8px 8px;padding:6px 9px;font-family:"Courier New",monospace;font-size:.8rem;line-height:1.28;border-top:3px dashed #bbb;box-shadow:0 3px 8px rgba(0,0,0,.25);display:flex;flex-direction:column;justify-content:center;overflow-y:auto;max-height:66px}
+.ticket-paper.printing{animation:printTicket .35s cubic-bezier(.22,1,.36,1)}
+.ticket-paper.ok{background:var(--okbg);color:var(--ok);border-top-color:var(--ok)}
+.ticket-paper.ko{background:var(--kobg);color:var(--ko);border-top-color:var(--ko)}
+.ticket-paper.idle{color:#555}
+
+/* Pantalla interna */
+.screen{background:var(--screen);border:2px solid #0c140e;border-radius:8px;padding:5px 10px;font-family:"Courier New",monospace;color:var(--lcd);margin-bottom:6px;flex-shrink:0}
+.screen-line{display:flex;justify-content:space-between;align-items:center;padding:2px 0;border-bottom:1px dashed rgba(118,255,118,.18);font-size:.84rem}
+.screen-line:last-child{border-bottom:none}
+.screen-line .lbl{color:var(--lcd-dim);font-size:.74rem;text-transform:uppercase}
+.screen-line .val{font-weight:700}
+
+/* Camps */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;flex-shrink:0}
+.field-box label{display:block;font-size:.76rem;margin-bottom:2px;font-weight:700;color:#dce6f0}
+.field-box input{width:100%;font:inherit;font-size:1.2rem;font-family:"Courier New",monospace;font-weight:800;padding:5px 8px;border-radius:7px;border:2px solid #1a252f;background:#e8f5e9;color:#112214;text-align:right}
+.field-box input:focus{outline:none;border-color:#f1c40f;box-shadow:0 0 0 2px rgba(241,196,15,.4)}
+.field-box input:disabled{background:#cfd8dc;color:#546e7a}
+
+/* Teclat hàptic */
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px;background:#18222b;padding:7px;border-radius:10px;border:2px solid #4a6885;flex:1;min-height:0}
+.keys button{font:inherit;font-size:1.25rem;font-weight:800;border-radius:7px;border:0;background:var(--key);color:var(--key-ink);box-shadow:0 3px 0 var(--key-shadow);cursor:pointer;transition:transform .05s,box-shadow .05s,background .1s;display:flex;align-items:center;justify-content:center}
+.keys button:active:not(:disabled),.keys button.pressed{transform:translateY(3px);box-shadow:0 0 0 var(--key-shadow);background:#e2dcd0}
+.keys button:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;transform:translateY(2px)}
+.keys .fn{background:#e67e22;color:#fff;box-shadow:0 3px 0 #a05514}
+.keys .fn:active:not(:disabled){background:#d35400}
+.keys .sl{background:#3498db;color:#fff;box-shadow:0 3px 0 #1f618d}
+.keys .w2{grid-column:span 2}
+
+.pay{width:100%;font:inherit;font-size:1.15rem;font-weight:800;padding:10px;border-radius:10px;border:0;background:linear-gradient(180deg,#2ecc71,#27ae60);color:#fff;box-shadow:0 4px 0 #196f3d;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;flex-shrink:0}
+.pay:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #196f3d}
+.pay:disabled{background:#7f8c86;box-shadow:0 4px 0 #5c6661;cursor:not-allowed}
+
+/* Calaix de monedes animat compacte */
+.cash-drawer-wrap{height:28px;margin:0 10px;position:relative;z-index:1;overflow:hidden;flex-shrink:0}
+.cash-drawer{background:#2c3e50;border:2px solid #1a252f;border-top:none;border-radius:0 0 10px 10px;height:100%;padding:0 12px;transform:translateY(-100%);transition:transform .4s cubic-bezier(.18,.89,.32,1.28);display:flex;justify-content:space-between;align-items:center}
+.cash-drawer.open{transform:translateY(0)}
+.coins-row{display:flex;gap:6px;align-items:center}
+.coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffeaa7,#fdcb6e 60%,#e17055);border:1px solid #b7861b;font-size:.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;color:#5c3a06}
+.bill{background:#a3e4d7;border:1px solid #48c9b0;color:#0e6251;font-weight:800;font-size:.65rem;padding:1px 6px;border-radius:3px}
+
+/* ============================================================
+   TUTORIAL AMB POSICIONAMENT AL LATERAL CONTRARI (MAI TAPA!)
+   ============================================================ */
+.tut-backdrop{position:fixed;inset:0;background:rgba(15,23,30,.58);z-index:120;display:none;pointer-events:auto}
+.tut-backdrop.active{display:block}
+.tut-card{position:fixed;z-index:125;background:#fff;color:#222;width:min(440px,90vw);border-radius:18px;padding:18px 20px;box-shadow:0 16px 40px rgba(0,0,0,.45);border:4px solid #e67e22;transition:all .3s ease}
+/* Quan ressaltem la parada (esquerra), el quadre va a la dreta */
+.tut-card.pos-right{right:24px;top:50%;transform:translateY(-50%)}
+/* Quan ressaltem la caixa (dreta), el quadre va a l'esquerra */
+.tut-card.pos-left{left:24px;top:50%;transform:translateY(-50%)}
+
+.tut-badge{background:#e67e22;color:#fff;font-weight:800;font-size:.76rem;padding:3px 9px;border-radius:99px;display:inline-block;margin-bottom:6px;text-transform:uppercase}
+.tut-card h3{margin:0 0 8px;font-size:1.2rem;color:#2c3e50}
+.tut-card p{margin:0 0 8px;font-size:.94rem;line-height:1.4}
+.math-board{background:#f0f7ff;border:2px dashed #3498db;border-radius:10px;padding:10px 12px;font-family:"Courier New",monospace;font-size:.92rem;margin:8px 0;color:#154360}
+.math-board div{margin:4px 0}
+.math-board strong{color:#d35400}
+.tut-nav{display:flex;justify-content:space-between;margin-top:12px}
+.tut-btn{font:inherit;font-weight:800;padding:8px 14px;border-radius:9px;border:0;cursor:pointer;font-size:.92rem}
+.tut-btn.prev{background:#ecf0f1;color:#2c3e50}
+.tut-btn.next{background:#27ae60;color:#fff}
+
+.tut-highlight{position:relative;z-index:122 !important;box-shadow:0 0 0 5px #f1c40f,0 0 25px rgba(241,196,15,.95) !important;border-radius:14px}
+.tut-arrow{position:fixed;z-index:126;font-size:2.6rem;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));animation:bounceArrow .7s infinite alternate;display:none}
+
+/* ============================================================
+   MODALS DE PAUSA I FINAL DE PARTIDA (GUARDAR RÀNQUING)
+   ============================================================ */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,30,.75);z-index:150;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.active{display:flex}
+.modal-box{background:#fff;color:#222;max-width:420px;width:100%;border-radius:20px;padding:24px;text-align:center;border:4px solid var(--reg);box-shadow:0 16px 40px rgba(0,0,0,.45);animation:popIn .25s ease}
+.modal-box h2{margin:0 0 8px;font-size:1.55rem;color:var(--reg-dark)}
+.modal-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.name-input{width:100%;font:inherit;font-size:1.1rem;font-weight:700;padding:10px 12px;border:2px solid var(--reg);border-radius:10px;text-align:center;margin-top:8px}
+
+@keyframes printTicket{0%{transform:translateY(-16px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes popIn{0%{transform:scale(.88);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes bounceArrow{0%{transform:translateY(0)}100%{transform:translateY(-10px)}}
+</style>
+</head>
+<body>
+
+<!-- PERSIANA ANIMADA D'OBRIR LA PARADA -->
+<div class="shutter-curtain" id="shutterCurtain">
+  <div class="shutter-slats">
+    <div class="shutter-sign">🧺 OBRINT LA PARADA!</div>
+  </div>
+</div>
+
+<!-- MENÚ PRINCIPAL -->
+<div class="menu-screen" id="menuScreen">
+  <div class="menu-card">
+    <div class="menu-left">
+      <div class="menu-title">
+        <div class="logo">🏪</div>
+        <div>
+          <h1>La Caixa del Mercat</h1>
+          <p>Aprèn fraccions i descomptes atenent clients!</p>
+        </div>
+      </div>
+
+      <div>
+        <span class="menu-section-lbl">1. Tria el nivell de dificultat</span>
+        <div class="level-pills" id="levelPills">
+          <button type="button" class="lvl-btn selected" data-lvl="1">
+            <div><b>Nivell 1 · Aprenent</b><small>Fraccions senzilles (1/2, 1/4, 3/2) · 1 producte</small></div>
+            <span>🌱</span>
+          </button>
+          <button type="button" class="lvl-btn" data-lvl="2">
+            <div><b>Nivell 2 · Botiguer</b><small>Fraccions variades (3/4, 2/5, 5/3) · 1 producte</small></div>
+            <span>🌿</span>
+          </button>
+          <button type="button" class="lvl-btn" data-lvl="3">
+            <div><b>Nivell 3 · Mestre del Mercat</b><small>Comandes dobles: suma 2 productes amb descompte!</small></div>
+            <span>🌳</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <span class="menu-section-lbl">2. Comença</span>
+        <div class="menu-actions">
+          <button type="button" class="btn-big btn-play" id="startGameBtn">
+            <span>⏱️ Mode Partida</span>
+            <small style="font-weight:600;opacity:.9">2 minuts · Rànquing</small>
+          </button>
+          <button type="button" class="btn-big btn-free" id="startFreeBtn">
+            <span>🛒 Mode Lliure</span>
+            <small style="font-weight:600;opacity:.9">Sense rellotge</small>
+          </button>
+          <button type="button" class="btn-big btn-tut-menu" id="menuTutBtn">
+            <span>🎓 Tutorial: Com es calculen les fraccions?</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RÀNQUING ONLINE -->
+    <div class="ranking-box">
+      <h3><span>🏆 Millors Botiguers</span><small style="font-size:.75rem;color:var(--muted)">TOP 8</small></h3>
+      <ul class="rank-list" id="rankList"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- PANTALLA PRINCIPAL DE JOC (100VH SENSE SCROLL) -->
+<div class="app-shell">
+  <!-- Barra superior -->
+  <header class="topbar">
+    <div class="client-strip">
+      <div class="avatar" id="qAvatar">👩🏻</div>
+      <div class="quest-msg" id="qText">Preparant la parada...</div>
+    </div>
+    <div class="hud-group">
+      <div class="pill timer" id="hudTimer">⏱️ 02:00</div>
+      <div class="pill" id="hudScore">⭐ Clients: 0</div>
+      <div class="pill diff" id="hudDiff" style="display:none">🔥 +Dificultat</div>
+      <button type="button" class="btn-icon tut" id="btnTut">🎓 Ajuda</button>
+      <button type="button" class="btn-icon pause" id="btnPause">⏸️ Pausa</button>
+    </div>
+  </header>
+
+  <!-- Espai de treball -->
+  <main class="workspace">
+    <!-- PARADA DE 12 PRODUCTES AMB IL·LUSTRACIONS SVG NETES -->
+    <section class="stall" id="stallSection">
+      <div class="awning"></div>
+      <div class="stall-sub">
+        <span>Productes frescos (preu i descompte)</span>
+        <span id="lblModeBadge">Mode Partida</span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- CAIXA REGISTRADORA -->
+    <div class="register-col" id="registerSection">
+      <section class="reg">
+        <div class="reg-top-row">
+          <div class="visor-box">
+            <div class="visor-lcd">
+              <small>TOTAL A PAGAR</small>
+              <strong id="vTot">0,00 €</strong>
+            </div>
+          </div>
+          <div class="ticket-paper idle" id="ticket" role="status" aria-live="polite">
+            👋 Benvingut! Calcula el preu final amb descompte.
+          </div>
+        </div>
+
+        <div class="screen" id="screenBox">
+          <div class="screen-line"><span class="lbl">Comanda</span><span class="val" id="vProd">—</span></div>
+          <div class="screen-line"><span class="lbl">Preu sense descompte</span><span class="val" id="vPreu">—</span></div>
+          <div class="screen-line"><span class="lbl">Descompte (fracció)</span><span class="val" id="vDesc">—</span></div>
+        </div>
+
+        <div class="fields" id="fieldsBox">
+          <div class="field-box">
+            <label for="qty">Quantitat <small id="uni">(fracció)</small></label>
+            <input id="qty" type="text" inputmode="none" autocomplete="off" placeholder="ex: 3/4">
+          </div>
+          <div class="field-box">
+            <label for="tot">Preu FINAL a pagar <small>(€)</small></label>
+            <input id="tot" type="text" inputmode="none" autocomplete="off" placeholder="0,00">
+          </div>
+        </div>
+
+        <div class="keys" id="keys"></div>
+        <button type="button" class="pay" id="validar" disabled>Cobrar i obrir caixa</button>
+      </section>
+
+      <div class="cash-drawer-wrap">
+        <div class="cash-drawer" id="cashDrawer">
+          <div class="coins-row">
+            <div class="coin">2€</div><div class="coin">1€</div><div class="coin">50c</div>
+            <div class="bill">10 €</div><div class="bill">20 €</div>
+          </div>
+          <span style="color:#bdc3c7;font-size:.72rem;font-weight:800">CAIXA OBERTA ✔</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- TUTORIAL INTERACTIU SENSE TAPAR -->
+<div class="tut-backdrop" id="tutBackdrop"></div>
+<div class="tut-arrow" id="tutArrow">⬇️</div>
+<div class="tut-card pos-right" id="tutCard" style="display:none">
+  <span class="tut-badge" id="tutBadge">Pas 1 de 4</span>
+  <h3 id="tutTitle">Títol</h3>
+  <div id="tutBody"></div>
+  <div class="tut-nav">
+    <button type="button" class="tut-btn prev" id="tutPrev">← Anterior</button>
+    <button type="button" class="tut-btn next" id="tutNext">Següent →</button>
+  </div>
+</div>
+
+<!-- MODAL DE PAUSA -->
+<div class="modal-overlay" id="pauseModal">
+  <div class="modal-box">
+    <div style="font-size:3rem;margin-bottom:4px">⏸️</div>
+    <h2>Joc en Pausa</h2>
+    <p style="color:var(--muted);margin:0">El temps s'ha aturat. Què vols fer?</p>
+    <div class="modal-actions">
+      <button type="button" class="pay" id="btnResume">▶️ Continuar jugant</button>
+      <button type="button" class="btn-icon" id="btnExitToMenu" style="justify-content:center;padding:12px;font-size:1rem;background:#e74c3c;border-color:#c0392b">🚪 Sortir al Menú Principal</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FINAL DE PARTIDA + GUARDAR RÀNQUING -->
+<div class="modal-overlay" id="endModal">
+  <div class="modal-box" style="border-color:#27ae60">
+    <div style="font-size:3rem;margin-bottom:4px">🏆</div>
+    <h2>Hora punta acabada!</h2>
+    <div id="endSummary" style="background:#f8f9fa;border-radius:12px;padding:12px;margin:10px 0"></div>
+    <div id="saveScoreForm">
+      <label style="font-size:.88rem;font-weight:700;color:#444">Escriu el teu nom per guardar la puntuació:</label>
+      <input type="text" id="playerName" class="name-input" maxlength="16" placeholder="El teu nom...">
+      <button type="button" class="pay" id="btnSaveScore" style="margin-top:10px">💾 Guardar i veure rànquing</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   SO HÀPTIC I VIBRACIÓ (WEB AUDIO API SINTÈTIC SENSE FITXERS)
+   ============================================================ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function playSound(type) {
+  try {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+
+    if (type === "key") {
+      if (navigator.vibrate) navigator.vibrate(12);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.05);
+    } else if (type === "select") {
+      if (navigator.vibrate) navigator.vibrate(18);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.setValueAtTime(660, now + 0.05);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.13);
+    } else if (type === "cash") {
+      // So de caixa registradora "Ka-ching!"
+      if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
+      [987.77, 1318.51].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        gain.gain.setValueAtTime(0.18, now + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.45);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.09); osc.stop(now + idx * 0.09 + 0.46);
+      });
+    } else if (type === "error") {
+      if (navigator.vibrate) navigator.vibrate([50, 30, 50]);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.linearRampToValueAtTime(110, now + 0.22);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.25);
+    }
+  } catch(e) {}
+}
+
+/* ============================================================
+   IL·LUSTRACIONS SVG PERSONALITZADES (MÉS BONIQUES I REALS)
+   ============================================================ */
+const SVGS = {
+  tomaquet: `<svg viewBox="0 0 64 64"><circle cx="32" cy="35" r="22" fill="#e74c3c"/><ellipse cx="24" cy="28" rx="6" ry="3" transform="rotate(-25 24 28)" fill="#ff8a80" opacity=".7"/><path d="M32 15 L26 8 L30 16 L20 14 L29 19 L22 25 L32 20 L42 25 L35 19 L44 14 L34 16 L38 8 Z" fill="#27ae60"/></svg>`,
+  llet: `<svg viewBox="0 0 64 64"><path d="M20 20 L44 20 L46 56 L18 56 Z" fill="#ecf0f1" stroke="#bdc3c7" stroke-width="2"/><path d="M20 20 L26 10 L38 10 L44 20 Z" fill="#3498db"/><rect x="26" y="7" width="12" height="4" rx="2" fill="#2980b9"/><rect x="21" y="32" width="22" height="14" fill="#3498db" opacity=".85"/><circle cx="32" cy="39" r="4" fill="#fff"/></svg>`,
+  bledes: `<svg viewBox="0 0 64 64"><path d="M28 56 L30 34 M36 56 L34 34" stroke="#ecf0f1" stroke-width="5" stroke-linecap="round"/><path d="M32 8 C18 8 14 24 24 36 C28 40 36 40 40 36 C50 24 46 8 32 8 Z" fill="#2ecc71"/><path d="M32 12 L32 36 M32 20 L24 15 M32 26 L40 21" stroke="#a9dfbf" stroke-width="2" stroke-linecap="round"/></svg>`,
+  poma: `<svg viewBox="0 0 64 64"><path d="M32 20 C22 14 12 22 14 36 C16 49 25 56 32 54 C39 56 48 49 50 36 C52 22 42 14 32 20 Z" fill="#e74c3c"/><path d="M32 20 Q34 10 40 9" stroke="#6e470b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 15 Q44 12 45 19 Q38 22 33 15 Z" fill="#27ae60"/><ellipse cx="22" cy="29" rx="4" ry="7" transform="rotate(-15 22 29)" fill="#ff8a80" opacity=".6"/></svg>`,
+  mongetes: `<svg viewBox="0 0 64 64"><path d="M14 46 Q24 16 50 16 Q44 42 14 46 Z" fill="#27ae60"/><path d="M18 48 Q30 24 52 24 Q46 48 18 48 Z" fill="#2ecc71"/><circle cx="28" cy="39" r="3.5" fill="#a9dfbf"/><circle cx="36" cy="34" r="3.5" fill="#a9dfbf"/><circle cx="43" cy="29" r="3" fill="#a9dfbf"/></svg>`,
+  pa: `<svg viewBox="0 0 64 64"><rect x="10" y="22" width="44" height="22" rx="11" transform="rotate(-18 32 33)" fill="#e67e22"/><path d="M22 28 L27 35 M31 25 L36 32 M40 22 L45 29" stroke="#f8c471" stroke-width="3" stroke-linecap="round"/></svg>`,
+  castanya: `<svg viewBox="0 0 64 64"><path d="M32 10 C46 18 52 34 48 46 C44 54 20 54 16 46 C12 34 18 18 32 10 Z" fill="#784212"/><path d="M17 44 C22 52 42 52 47 44 C42 40 22 40 17 44 Z" fill="#d5b895"/><ellipse cx="25" cy="27" rx="4" ry="7" transform="rotate(20 25 27)" fill="#a04000" opacity=".6"/></svg>`,
+  ous: `<svg viewBox="0 0 64 64"><ellipse cx="25" cy="36" rx="12" ry="16" fill="#fdebd0" stroke="#e5c494" stroke-width="2"/><ellipse cx="40" cy="34" rx="12" ry="16" fill="#f5cba7" stroke="#d4a373" stroke-width="2"/></svg>`,
+  lluc: `<svg viewBox="0 0 64 64"><path d="M12 32 Q28 14 48 28 L58 20 L54 32 L58 44 L48 36 Q28 50 12 32 Z" fill="#5dade2"/><circle cx="20" cy="30" r="2.5" fill="#1b2631"/><path d="M27 25 Q30 32 27 39" stroke="#2874a6" stroke-width="2" fill="none"/></svg>`,
+  formatge: `<svg viewBox="0 0 64 64"><path d="M10 44 L54 44 L54 26 L10 36 Z" fill="#f1c40f"/><path d="M10 36 L54 26 L36 16 Z" fill="#f7dc6f"/><circle cx="26" cy="38" r="3.5" fill="#d4ac0d"/><circle cx="42" cy="35" r="4.5" fill="#d4ac0d"/><circle cx="35" cy="26" r="2.5" fill="#d4ac0d"/></svg>`,
+  maduixa: `<svg viewBox="0 0 64 64"><path d="M18 22 C16 36 26 52 32 54 C38 52 48 36 46 22 C40 18 24 18 18 22 Z" fill="#e74c3c"/><path d="M20 21 L26 14 L32 20 L38 14 L44 21 L32 24 Z" fill="#27ae60"/><circle cx="26" cy="30" r="1.5" fill="#f9e79f"/><circle cx="38" cy="30" r="1.5" fill="#f9e79f"/><circle cx="32" cy="38" r="1.5" fill="#f9e79f"/><circle cx="27" cy="44" r="1.5" fill="#f9e79f"/><circle cx="37" cy="44" r="1.5" fill="#f9e79f"/></svg>`,
+  mel: `<svg viewBox="0 0 64 64"><rect x="20" y="22" width="24" height="32" rx="8" fill="#f39c12"/><rect x="22" y="15" width="20" height="7" rx="3" fill="#d35400"/><path d="M20 26 Q26 32 32 26 Q38 32 44 26 L44 22 L20 22 Z" fill="#f1c40f"/><ellipse cx="32" cy="39" rx="7" ry="5" fill="#fff8dc"/></svg>`
+};
+
+/* ============================================================
+   12 PRODUCTES AMB FRACCIONS SIMPLES I DIVISIONS EXACTES
+   ============================================================ */
+const PRODUCTES = [
+  { nom: "Tomàquets", svg: SVGS.tomaquet, preu: 4,    unitat: "kg",      quantitat: "kg",       descompte: "1/4",
+    q1: ["1", "2", "1/2", "3/2"], q2: ["3/4", "5/4", "5/2"] },
+  { nom: "Llet",      svg: SVGS.llet,     preu: 2,    unitat: "l",       quantitat: "l",        descompte: "1/2",
+    q1: ["1", "3", "1/2", "5/2"], q2: ["3/2", "7/2", "3/4"] },
+  { nom: "Bledes",    svg: SVGS.bledes,   preu: 4,    unitat: "kg",      quantitat: "kg",       descompte: "3/4",
+    q1: ["1", "2", "1/2"],      q2: ["1/3", "3/2", "5/2"] },
+  { nom: "Pomes",     svg: SVGS.poma,     preu: 5,    unitat: "kg",      quantitat: "kg",       descompte: "2/5",
+    q1: ["1", "2", "3"],        q2: ["1/2", "3/2", "5/2"] },
+  { nom: "Mongetes",  svg: SVGS.mongetes, preu: 6,    unitat: "kg",      quantitat: "kg",       descompte: "1/3",
+    q1: ["1", "2", "1/2"],      q2: ["3/4", "3/2", "5/2"] },
+  { nom: "Pa",        svg: SVGS.pa,       preu: 1.60, unitat: "barra",   quantitat: "barres",   descompte: "3/8",
+    q1: ["1", "2", "5"],        q2: ["1/2", "3/2", "5/2"] },
+  { nom: "Castanyes", svg: SVGS.castanya, preu: 8,    unitat: "kg",      quantitat: "kg",       descompte: "1/4",
+    q1: ["1", "1/2", "3/2"],    q2: ["3/4", "5/4", "5/2"] },
+  { nom: "Ous",       svg: SVGS.ous,      preu: 3,    unitat: "dotzena", quantitat: "dotzenes", descompte: "2/3",
+    q1: ["1", "2", "4"],        q2: ["1/2", "3/2", "5/2"] },
+  { nom: "Lluç",      svg: SVGS.lluc,     preu: 20,   unitat: "kg",      quantitat: "kg",       descompte: "1/5",
+    q1: ["1", "1/2", "1/4"],    q2: ["3/4", "3/2", "2/5"] },
+  { nom: "Formatge",  svg: SVGS.formatge, preu: 12,   unitat: "kg",      quantitat: "kg",       descompte: "1/6",
+    q1: ["1", "1/2", "3/2"],    q2: ["1/4", "3/4", "5/2"] },
+  { nom: "Maduixes",  svg: SVGS.maduixa,  preu: 6,    unitat: "kg",      quantitat: "kg",       descompte: "1/2",
+    q1: ["1", "1/2", "1/3"],    q2: ["2/3", "3/4", "5/3"] },
+  { nom: "Mel",       svg: SVGS.mel,      preu: 10,   unitat: "pot",     quantitat: "pots",     descompte: "3/10",
+    q1: ["1", "2", "1/2"],      q2: ["3/2", "5/2", "1/5"] }
+];
+
+const AVATARS = ["👩🏻", "👨🏽", "👵🏼", "🧔🏻", "👧🏾", "👦🏻", "🧓🏽", "🧕🏽"];
+const $ = id => document.getElementById(id);
+const coma = n => n.toFixed(2).replace(".", ",");
+
+/* Estat global */
+let mode = "joc"; // "joc" | "lliure"
+let nivellTriat = 1;
+let actual = null;
+let comanda = null;
+let camp = $("qty");
+let intents = 0;
+let encerts = 0;
+let segons = 120;
+let timerId = null;
+let pausat = false;
+let enPartida = false;
+
+const preuTxt = p => coma(p.preu) + " €/" + p.unitat;
+
+/* ============================================================
+   RÀNQUING ONLINE COMPARTIT (JSONBIN.IO)
+   ============================================================ */
+const BIN_ID = "6b0f3e6a9ae09061bb903640";
+const API_KEY = "$2a$10$DKNVQJjKBXjHto8Ff9JOE.u7HJTIHKf5/dXqy78102iWIllcrl.sq";
+const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
+async function obtenirRanking() {
+  try {
+    const res = await fetch(BIN_URL + "/latest", {
+      headers: { "X-Master-Key": API_KEY }
+    });
+    const data = await res.json();
+    return Array.isArray(data.record) ? data.record : [];
+  } catch (e) {
+    return JSON.parse(localStorage.getItem("mercat_fraccions_rank") || "[]");
+  }
+}
+
+async function guardarAlRanking(nom, punts, niv) {
+  const ul = $("rankList");
+  ul.innerHTML = `<li class="rank-empty">Guardant puntuació online... ⏳</li>`;
+  const llista = await obtenirRanking();
+  llista.push({ nom: nom.trim() || "Botiguer/a", punts, niv, data: new Date().toLocaleDateString("ca-ES") });
+  llista.sort((a, b) => b.punts - a.punts);
+  const top8 = llista.slice(0, 8);
+  localStorage.setItem("mercat_fraccions_rank", JSON.stringify(top8));
+  try {
+    await fetch(BIN_URL, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Master-Key": API_KEY
+      },
+      body: JSON.stringify(top8)
+    });
+  } catch (e) {}
+  renderRanking();
+}
+
+async function renderRanking() {
+  const ul = $("rankList");
+  ul.innerHTML = `<li class="rank-empty">Carregant rànquing...</li>`;
+  const llista = await obtenirRanking();
+  if (llista.length === 0) {
+    ul.innerHTML = `<li class="rank-empty">Encara no hi ha puntuacions guardades.<br>Juga una partida per estrenar el rànquing!</li>`;
+    return;
+  }
+  ul.innerHTML = llista.map((r, i) => `
+    <li class="rank-item ${i === 0 ? "top1" : ""}">
+      <span>${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i+1)+"."} <strong>${r.nom}</strong> <small style="color:#666">(Niv.${r.niv})</small></span>
+      <span style="font-weight:800;color:#1b7a3c">${r.punts} clients</span>
+    </li>
+  `).join("");
+}
+
+/* ============================================================
+   ANIMACIÓ D'OBRIR LA PARADA I MENÚ
+   ============================================================ */
+function animarPersiana(callback) {
+  const curtain = $("shutterCurtain");
+  curtain.classList.remove("animating");
+  void curtain.offsetWidth;
+  curtain.classList.add("animating");
+  setTimeout(() => {
+    if (callback) callback();
+  }, 320);
+}
+
+// Selecció de nivell al menú
+document.querySelectorAll(".lvl-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    playSound("key");
+    document.querySelectorAll(".lvl-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    nivellTriat = parseInt(btn.dataset.lvl, 10);
+  });
+});
+
+$("startGameBtn").addEventListener("click", () => {
+  playSound("select");
+  $("menuScreen").classList.add("hidden");
+  animarPersiana(() => iniciarPartida());
+});
+
+$("startFreeBtn").addEventListener("click", () => {
+  playSound("select");
+  $("menuScreen").classList.add("hidden");
+  animarPersiana(() => iniciarLliure());
+});
+
+$("menuTutBtn").addEventListener("click", () => {
+  playSound("select");
+  $("menuScreen").classList.add("hidden");
+  iniciarLliure();
+  setTimeout(obrirTutorial, 200);
+});
+
+/* ============================================================
+   CONSTRUCCIÓ DE LA PARADA (12 PRODUCTES)
+   ============================================================ */
+const grid = $("grid");
+PRODUCTES.forEach((p, i) => {
+  const b = document.createElement("button");
+  b.className = "item";
+  b.type = "button";
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `
+    <span class="badge">-${p.descompte}</span>
+    <div class="svg-ico">${p.svg}</div>
+    <span class="nom">${p.nom}</span>
+    <span class="pr">${preuTxt(p)}</span>
+  `;
+  b.addEventListener("click", () => {
+    playSound("select");
+    seleccionarProducteManual(i);
+  });
+  grid.appendChild(b);
+});
+
+/* ============================================================
+   MATEMÀTIQUES EXACTES
+   ============================================================ */
+function parseFrac(s) {
+  s = String(s).trim().replace(/\s+/g, "");
+  let m = s.match(/^(\d+)\/(\d+)$/);
+  if (m) {
+    const d = parseInt(m[2], 10);
+    return d === 0 ? null : { n: parseInt(m[1], 10), d };
+  }
+  m = s.match(/^(\d+)(?:[.,](\d+))?$/);
+  if (m) {
+    const dec = m[2] || "";
+    return { n: parseInt(m[1] + dec, 10), d: Math.pow(10, dec.length) };
+  }
+  return null;
+}
+
+function parseEuros(s) {
+  const t = String(s).trim().replace(/\s+/g, "").replace("€", "").replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+  return Math.round(parseFloat(t) * 100);
+}
+
+function calcularItem(prod, qFrac) {
+  const dFrac = parseFrac(prod.descompte);
+  const preuCentims = Math.round(prod.preu * 100);
+  const baseExacte = (preuCentims * qFrac.n) / qFrac.d;
+  const descExacte = (baseExacte * dFrac.n) / dFrac.d;
+  const finalExacte = baseExacte - descExacte;
+  return {
+    base: Math.round(baseExacte),
+    desc: Math.round(descExacte),
+    final: Math.round(finalExacte),
+    esExacte: Math.abs(finalExacte - Math.round(finalExacte)) < 1e-6
+  };
+}
+
+/* ============================================================
+   GENERADOR DE COMANDES (ESCALADA DE DIFICULTAT > 10)
+   ============================================================ */
+function nivellActual() {
+  if (mode === "lliure") return nivellTriat;
+  if (encerts >= 15) return 3;
+  if (encerts >= 10 && nivellTriat === 1) return 2;
+  if (encerts >= 10 && nivellTriat === 2) return 3;
+  return nivellTriat;
+}
+
+function generarNovaComanda() {
+  intents = 0;
+  tancarCalaix();
+  const niv = nivellActual();
+  $("hudDiff").style.display = (mode === "joc" && encerts >= 10) ? "flex" : "none";
+  $("qAvatar").textContent = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+
+  if (niv < 3) {
+    const idx = Math.floor(Math.random() * PRODUCTES.length);
+    const prod = PRODUCTES[idx];
+    const llistaQ = (niv === 1 && encerts < 10) ? prod.q1 : prod.q2;
+    const qStr = llistaQ[Math.floor(Math.random() * llistaQ.length)];
+    comanda = { tipus: "simple", items: [{ idx, prod, qStr, qFrac: parseFrac(qStr) }] };
+    actual = prod;
+
+    marcarGrid([idx]);
+    $("qText").innerHTML = `«Hola! Vull <span class="frac-pill">${qStr} ${prod.quantitat}</span> de <strong>${prod.nom}</strong>. Quant he de pagar al final?»`;
+    $("vProd").textContent = prod.nom;
+    $("vPreu").textContent = preuTxt(prod);
+    $("vDesc").textContent = `-${prod.descompte}`;
+
+    $("qty").disabled = false;
+    $("qty").value = qStr;
+    $("tot").disabled = false;
+    $("tot").value = "";
+    $("validar").disabled = false;
+
+    netejaTiquet("Calcula el preu FINAL (restant el descompte) i prem Cobrar.");
+    actualitzaVisor();
+    enfocarCamp($("tot"));
+  } else {
+    let idx1 = Math.floor(Math.random() * PRODUCTES.length);
+    let idx2 = (idx1 + 1 + Math.floor(Math.random() * (PRODUCTES.length - 1))) % PRODUCTES.length;
+    const p1 = PRODUCTES[idx1], p2 = PRODUCTES[idx2];
+    const q1Str = p1.q1[Math.floor(Math.random() * p1.q1.length)];
+    const q2Str = p2.q1[Math.floor(Math.random() * p2.q1.length)];
+
+    comanda = {
+      tipus: "doble",
+      items: [
+        { idx: idx1, prod: p1, qStr: q1Str, qFrac: parseFrac(q1Str) },
+        { idx: idx2, prod: p2, qStr: q2Str, qFrac: parseFrac(q2Str) }
+      ]
+    };
+    actual = p1;
+
+    marcarGrid([idx1, idx2]);
+    $("qText").innerHTML = `<strong>Comanda doble!</strong> «Vull <span class="frac-pill">${q1Str} ${p1.quantitat}</span> de <strong>${p1.nom}</strong> i <span class="frac-pill">${q2Str} ${p2.quantitat}</span> de <strong>${p2.nom}</strong>. Total final?»`;
+    $("vProd").textContent = `${p1.nom} (${q1Str}) + ${p2.nom} (${q2Str})`;
+    $("vPreu").textContent = `${coma(p1.preu)}€ i ${coma(p2.preu)}€`;
+    $("vDesc").textContent = `-${p1.descompte} i -${p2.descompte}`;
+
+    $("qty").disabled = true;
+    $("qty").value = "2 productes";
+    $("tot").disabled = false;
+    $("tot").value = "";
+    $("validar").disabled = false;
+
+    netejaTiquet("Calcula el preu final de cada producte i suma'ls!");
+    actualitzaVisor();
+    enfocarCamp($("tot"));
+  }
+}
+
+function seleccionarProducteManual(idx) {
+  if (mode === "joc" && comanda) {
+    const p = PRODUCTES[idx];
+    netejaTiquet(`ℹ️ ${p.nom}: ${preuTxt(p)} | Descompte: ${p.descompte}`);
+    return;
+  }
+  intents = 0;
+  tancarCalaix();
+  actual = PRODUCTES[idx];
+  comanda = null;
+  marcarGrid([idx]);
+
+  $("vProd").textContent = actual.nom;
+  $("vPreu").textContent = preuTxt(actual);
+  $("vDesc").textContent = `-${actual.descompte}`;
+  $("uni").textContent = `(${actual.quantitat})`;
+
+  $("qty").disabled = false;
+  $("qty").value = "";
+  $("tot").disabled = false;
+  $("tot").value = "";
+  $("validar").disabled = false;
+
+  netejaTiquet(`Escriu quants ${actual.quantitat} de ${actual.nom} (ex: 3/2) i el preu final.`);
+  actualitzaVisor();
+  enfocarCamp($("qty"));
+}
+
+function marcarGrid(idxs) {
+  [...grid.children].forEach((b, j) => b.setAttribute("aria-pressed", String(idxs.includes(j))));
+}
+
+/* ============================================================
+   TECLAT NUMÈRIC HÀPTIC
+   ============================================================ */
+const tecles = ["7","8","9","⌫","4","5","6","C","1","2","3","/","0",","];
+const keys = $("keys");
+let btnFrac = null;
+
+tecles.forEach(k => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = k;
+  if (k === "⌫" || k === "C") b.className = "fn";
+  if (k === "/") { b.className = "sl"; btnFrac = b; }
+  if (k === "0") b.className = "w2";
+  b.addEventListener("pointerdown", () => {
+    if (!b.disabled) playSound("key");
+  });
+  b.addEventListener("click", () => tecla(k));
+  keys.appendChild(b);
+});
+
+function enfocarCamp(el) {
+  if (el.disabled) return;
+  camp = el;
+  el.focus();
+  if (btnFrac) btnFrac.disabled = (el.id === "tot");
+}
+
+function tecla(k) {
+  if (!camp || camp.disabled) return;
+  if (k === "C") camp.value = "";
+  else if (k === "⌫") camp.value = camp.value.slice(0, -1);
+  else if (k === "/" && camp.id === "tot") return;
+  else camp.value += k;
+  actualitzaVisor();
+  camp.focus();
+}
+
+["qty", "tot"].forEach(id => {
+  $(id).addEventListener("focus", e => enfocarCamp(e.target));
+  $(id).addEventListener("input", actualitzaVisor);
+  $(id).addEventListener("keydown", e => { if (e.key === "Enter") validar(); });
+});
+
+function actualitzaVisor() {
+  const v = $("tot").value.trim();
+  $("vTot").textContent = v ? v + " €" : "0,00 €";
+}
+
+/* ============================================================
+   VALIDACIÓ I FEEDBACK
+   ============================================================ */
+function netejaTiquet(msg, classe = "idle") {
+  const t = $("ticket");
+  t.className = "ticket-paper " + classe;
+  t.innerHTML = msg;
+  t.classList.remove("printing");
+  void t.offsetWidth;
+  t.classList.add("printing");
+}
+
+function obrirCalaix() { $("cashDrawer").classList.add("open"); }
+function tancarCalaix() { $("cashDrawer").classList.remove("open"); }
+
+function validar() {
+  if ($("validar").disabled) return;
+  const respCentims = parseEuros($("tot").value);
+
+  if (respCentims === null) {
+    playSound("error");
+    netejaTiquet("⚠️ Escriu un preu vàlid (màxim 2 decimals, ex: 3,50).", "ko");
+    enfocarCamp($("tot"));
+    return;
+  }
+
+  if (comanda && comanda.tipus === "doble") {
+    const it1 = comanda.items[0], it2 = comanda.items[1];
+    const c1 = calcularItem(it1.prod, it1.qFrac);
+    const c2 = calcularItem(it2.prod, it2.qFrac);
+    const totalFinal = c1.final + c2.final;
+
+    if (respCentims === totalFinal) {
+      encertat(`✔ <strong>COBRAT!</strong> Total: <strong>${coma(totalFinal/100)} €</strong> (${coma(c1.final/100)}€ + ${coma(c2.final/100)}€)`);
+    } else {
+      intents++;
+      playSound("error");
+      if (intents === 1) {
+        netejaTiquet(`💡 <strong>Pista (1/2):</strong> ${it1.prod.nom} = <b>${coma(c1.final/100)}€</b>. Calcula ${it2.prod.nom} i suma-ho!`, "ko");
+        enfocarCamp($("tot"));
+      } else {
+        fallat(`✘ Era <strong>${coma(totalFinal/100)} €</strong> (${coma(c1.final/100)}€ + ${coma(c2.final/100)}€).`);
+      }
+    }
+    return;
+  }
+
+  const qFrac = parseFrac($("qty").value);
+  if (!qFrac || qFrac.n === 0) {
+    playSound("error");
+    netejaTiquet("⚠️ Escriu una fracció vàlida (ex: 3/4).", "ko");
+    enfocarCamp($("qty"));
+    return;
+  }
+
+  if (mode === "joc" && comanda && comanda.tipus === "simple") {
+    const qReq = comanda.items[0].qFrac;
+    if (qFrac.n * qReq.d !== qReq.n * qFrac.d) {
+      playSound("error");
+      netejaTiquet(`⚠️ El client ha demanat <strong>${comanda.items[0].qStr} ${actual.quantitat}</strong>!`, "ko");
+      $("qty").value = comanda.items[0].qStr;
+      enfocarCamp($("tot"));
+      return;
+    }
+  }
+
+  const calc = calcularItem(actual, qFrac);
+  if (!calc.esExacte) {
+    playSound("error");
+    netejaTiquet(`⚠️ Aquesta fracció (${$("qty").value}) no dona cèntims exactes! Prova 1/2, 3/4 o 2.`, "ko");
+    enfocarCamp($("qty"));
+    return;
+  }
+
+  if (respCentims === calc.final) {
+    encertat(`✔ <strong>COBRAT!</strong> Preu final: <strong>${coma(calc.final/100)} €</strong> (${coma(calc.base/100)}€ − ${coma(calc.desc/100)}€)`);
+  } else {
+    intents++;
+    playSound("error");
+    if (intents === 1) {
+      if (respCentims === calc.desc && calc.desc !== calc.final) {
+        netejaTiquet(`💡 <strong>Quasi!</strong> Això (${coma(calc.desc/100)}€) és el descompte. Resta-ho a ${coma(calc.base/100)}€!`, "ko");
+      } else {
+        netejaTiquet(`💡 <strong>Pista (1/2):</strong> Sense descompte són <b>${coma(calc.base/100)}€</b>. Resta-hi ${actual.descompte}!`, "ko");
+      }
+      enfocarCamp($("tot"));
+    } else {
+      fallat(`✘ Era <strong>${coma(calc.final/100)} €</strong> (${coma(calc.base/100)}€ − ${coma(calc.desc/100)}€).`);
+    }
+  }
+}
+
+function encertat(msg) {
+  playSound("cash");
+  obrirCalaix();
+  netejaTiquet(msg, "ok");
+  $("validar").disabled = true;
+
+  if (mode === "joc") {
+    encerts++;
+    $("hudScore").textContent = `⭐ Clients: ${encerts}`;
+    setTimeout(() => { if (enPartida && !pausat) generarNovaComanda(); }, 1650);
+  }
+}
+
+function fallat(msg) {
+  netejaTiquet(msg, "ko");
+  $("validar").disabled = true;
+  if (mode === "joc") {
+    setTimeout(() => { if (enPartida && !pausat) generarNovaComanda(); }, 2100);
+  }
+}
+
+$("validar").addEventListener("click", validar);
+
+/* ============================================================
+   CONTROL DE PARTIDA, PAUSA I FINAL
+   ============================================================ */
+function iniciarPartida() {
+  mode = "joc";
+  enPartida = true;
+  pausat = false;
+  encerts = 0;
+  segons = 120;
+
+  // En mode partida ocultem opcions d'altres modes per no distreure
+  $("hudTimer").style.display = "flex";
+  $("hudScore").style.display = "flex";
+  $("lblModeBadge").textContent = `Partida · Nivell ${nivellTriat}`;
+  $("hudScore").textContent = "⭐ Clients: 0";
+  actualitzarRellotge();
+
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    if (!enPartida || pausat) return;
+    segons--;
+    actualitzarRellotge();
+    if (segons <= 0) acabarPartida();
+  }, 1000);
+
+  generarNovaComanda();
+}
+
+function iniciarLliure() {
+  mode = "lliure";
+  enPartida = false;
+  pausat = false;
+  clearInterval(timerId);
+
+  $("hudTimer").style.display = "none";
+  $("hudScore").style.display = "none";
+  $("hudDiff").style.display = "none";
+  $("lblModeBadge").textContent = `Mode Lliure · Nivell ${nivellTriat}`;
+  $("qAvatar").textContent = "🛒";
+  $("qText").innerHTML = `<strong>Mode Lliure:</strong> Clica un producte de la parada i practica sense límit de temps.`;
+  seleccionarProducteManual(0);
+}
+
+function actualitzarRellotge() {
+  const m = String(Math.floor(segons / 60)).padStart(2, "0");
+  const s = String(segons % 60).padStart(2, "0");
+  const el = $("hudTimer");
+  el.textContent = `⏱️ ${m}:${s}`;
+  if (segons <= 20) el.classList.add("urgent");
+  else el.classList.remove("urgent");
+}
+
+function acabarPartida() {
+  enPartida = false;
+  clearInterval(timerId);
+  $("validar").disabled = true;
+  playSound("cash");
+
+  $("endSummary").innerHTML = `
+    <div style="font-size:2rem;font-weight:900;color:#27ae60">${encerts} clients atesos</div>
+    <div style="color:#555;font-size:.95rem">Nivell ${nivellTriat} completat!</div>
+  `;
+  $("playerName").value = "";
+  $("endModal").classList.add("active");
+}
+
+$("btnSaveScore").addEventListener("click", async () => {
+  playSound("select");
+  await guardarAlRanking($("playerName").value, encerts, nivellTriat);
+  $("endModal").classList.remove("active");
+  $("menuScreen").classList.remove("hidden");
+});
+
+/* PAUSA */
+$("btnPause").addEventListener("click", () => {
+  playSound("key");
+  pausat = true;
+  $("pauseModal").classList.add("active");
+});
+
+$("btnResume").addEventListener("click", () => {
+  playSound("select");
+  pausat = false;
+  $("pauseModal").classList.remove("active");
+});
+
+$("btnExitToMenu").addEventListener("click", () => {
+  playSound("key");
+  enPartida = false;
+  pausat = false;
+  clearInterval(timerId);
+  $("pauseModal").classList.remove("active");
+  $("menuScreen").classList.remove("hidden");
+});
+
+/* ============================================================
+   TUTORIAL AMB POSICIONAMENT AL LATERAL CONTRARI (MAI TAPA!)
+   ============================================================ */
+const PASSOS_TUTORIAL = [
+  {
+    titol: "1. Mira la comanda i l'oferta",
+    target: "stallSection",
+    cardSide: "pos-right", // Ressalta esquerra -> Quadre explicació a la DRETA
+    html: `<p>A la parada (assenyalada a l'esquerra) cada producte té un <strong>preu</strong> i una etiqueta groga amb la <strong>fracció de descompte</strong>.</p>
+           <div class="math-board">
+             <div>Exemple: El client vol <strong>3/4 kg</strong> de 🍅 Tomàquets.</div>
+             <div>Preu: <strong>4,00 €/kg</strong> | Descompte: <strong>1/4</strong></div>
+           </div>`
+  },
+  {
+    titol: "2. Calcula el preu sense descompte",
+    target: "screenBox",
+    cardSide: "pos-left", // Ressalta dreta -> Quadre explicació a l'ESQUERRA
+    html: `<p>Per calcular la fracció d'un preu, <strong>multiplica pel número de dalt</strong> i <strong>divideix pel de baix</strong>:</p>
+           <div class="math-board">
+             <div><strong>3/4</strong> de 4,00 € = (4,00 × 3) ÷ 4</div>
+             <div>= 12,00 ÷ 4 = <strong>3,00 €</strong> (preu sense descompte)</div>
+           </div>`
+  },
+  {
+    titol: "3. Calcula el descompte i resta'l",
+    target: "fieldsBox",
+    cardSide: "pos-left", // Ressalta dreta -> Quadre explicació a l'ESQUERRA
+    html: `<p>Ara calcula la fracció de descompte sobre els <strong>3,00 €</strong> i resta-la:</p>
+           <div class="math-board">
+             <div>Descompte (<strong>1/4</strong> de 3,00 €) = 3,00 ÷ 4 = <strong>0,75 €</strong></div>
+             <div>Preu FINAL = 3,00 € − 0,75 € = <strong>2,25 €</strong></div>
+           </div>`
+  },
+  {
+    titol: "4. Escriu el total i cobra!",
+    target: "registerSection",
+    cardSide: "pos-left", // Ressalta dreta -> Quadre explicació a l'ESQUERRA
+    html: `<p>Escriu <strong>2,25</strong> a la casella verda de <em>Preu FINAL a pagar</em> i prem <strong>Cobrar i obrir caixa</strong>.</p>
+           <p>Si en Mode Partida superes els <strong>10 clients</strong>, els reptes es tornaran més difícils!</p>`
+  }
+];
+
+let pasTut = 0;
+
+function mostrarPasTut(idx) {
+  pasTut = idx;
+  const p = PASSOS_TUTORIAL[pasTut];
+  const card = $("tutCard");
+  $("tutBadge").textContent = `Pas ${pasTut + 1} de ${PASSOS_TUTORIAL.length}`;
+  $("tutTitle").textContent = p.titol;
+  $("tutBody").innerHTML = p.html;
+  $("tutPrev").style.visibility = pasTut === 0 ? "hidden" : "visible";
+  $("tutNext").textContent = pasTut === PASSOS_TUTORIAL.length - 1 ? "Entesos! ✔" : "Següent →";
+
+  // Posiciona el quadre al lateral contrari perquè no tapi mai l'element ressaltat
+  card.classList.remove("pos-left", "pos-right");
+  card.classList.add(p.cardSide);
+  card.style.display = "block";
+
+  document.querySelectorAll(".tut-highlight").forEach(el => el.classList.remove("tut-highlight"));
+  const targetEl = $(p.target);
+  const arrow = $("tutArrow");
+
+  if (targetEl) {
+    targetEl.classList.add("tut-highlight");
+    const r = targetEl.getBoundingClientRect();
+    arrow.style.display = "block";
+    arrow.style.left = Math.min(window.innerWidth - 50, Math.max(16, r.left + r.width / 2 - 18)) + "px";
+    arrow.style.top = Math.max(8, r.top - 42) + "px";
+  } else {
+    arrow.style.display = "none";
+  }
+}
+
+function obrirTutorial() {
+  playSound("select");
+  pausat = true;
+  $("tutBackdrop").classList.add("active");
+  mostrarPasTut(0);
+}
+
+function tancarTutorial() {
+  playSound("key");
+  $("tutBackdrop").classList.remove("active");
+  $("tutCard").style.display = "none";
+  $("tutArrow").style.display = "none";
+  document.querySelectorAll(".tut-highlight").forEach(el => el.classList.remove("tut-highlight"));
+  pausat = false;
+}
+
+$("btnTut").addEventListener("click", obrirTutorial);
+$("tutPrev").addEventListener("click", () => { playSound("key"); if (pasTut > 0) mostrarPasTut(pasTut - 1); });
+$("tutNext").addEventListener("click", () => {
+  playSound("key");
+  if (pasTut < PASSOS_TUTORIAL.length - 1) mostrarPasTut(pasTut + 1);
+  else tancarTutorial();
+});
+
+// Inicialitzar rànquing en arrencar
+renderRanking();
+</script>
+</body>
+</html>
