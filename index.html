@@ -1241,46 +1241,109 @@ $("tutNext").addEventListener("click", () => {
   else tancarTutorial();
 });
 /* ============================================================
-   MÚSICA DE FONS SINTÈTICA (SENSE ARXIUS EXTERNS)
+   SINTETITZADOR POLIFÒNIC DE 3 VEUS (MENÚ, JOC I ÚLTIMS 15s)
    ============================================================ */
 let musicaActiva = true;
-let musicaInterval = null;
-let notaIndex = 0;
+let musicaTimer = null;
+let pasMusica = 0;
 
-// Melodia alegre en Do Major (freqüències en Hz, 0 = silenci)
-const MELODIA = [
-  523.25, 659.25, 783.99, 659.25,  // Do Mi Sol Mi
-  587.33, 698.46, 880.00, 698.46,  // Re Fa La Fa
-  523.25, 659.25, 783.99, 1046.50, // Do Mi Sol Do(alt)
-  783.99, 659.25, 587.33, 0        // Sol Mi Re (pausa)
-];
+// 1. TEMA MENÚ: Vals tranquil en Do Major (temps de negra = 340ms)
+const TEMA_MENU = {
+  tempo: 340,
+  // [Melodia (Hz), Acord (Hz), Baix (Hz)]
+  notes: [
+    [523.25, 329.63, 130.81], [659.25, 392.00, 0], [783.99, 329.63, 0],
+    [880.00, 349.23, 174.61], [783.99, 440.00, 0], [659.25, 349.23, 0],
+    [587.33, 293.66, 146.83], [659.25, 349.23, 0], [587.33, 392.00, 196.00],
+    [493.88, 392.00, 196.00], [523.25, 329.63, 130.81], [0,      392.00, 0]
+  ]
+};
 
-function tocarNotaFons() {
-  if (!musicaActiva || pausat || !enPartida && mode !== "lliure") return;
+// 2. TEMA JOC: Mercat animat en Fa/Do Major (corxeres a 210ms)
+const TEMA_JOC = {
+  tempo: 210,
+  notes: [
+    [659.25, 329.63, 130.81], [783.99, 0,      0],      [1046.50, 392.00, 196.00], [783.99, 0, 0],
+    [880.00, 349.23, 174.61], [1046.50,0,      0],      [880.00,  440.00, 220.00], [698.46, 0, 0],
+    [783.99, 329.63, 130.81], [659.25, 0,      0],      [523.25,  392.00, 196.00], [659.25, 0, 0],
+    [587.33, 293.66, 146.83], [698.46, 0,      196.00], [493.88,  392.00, 246.94], [587.33, 0, 0],
+    [659.25, 329.63, 130.81], [783.99, 0,      0],      [1046.50, 392.00, 196.00], [1174.66,0, 0],
+    [1318.51,440.00, 220.00], [1046.50,0,      0],      [880.00,  349.23, 174.61], [1046.50,0, 0],
+    [783.99, 329.63, 130.81], [880.00, 392.00, 196.00], [783.99,  329.63, 130.81], [659.25, 0, 0],
+    [587.33, 392.00, 196.00], [493.88, 293.66, 246.94], [523.25,  329.63, 130.81], [0,      0, 0]
+  ]
+};
+
+// 3. TEMA URGÈNCIA (últims 15s): La menor ràpid i intens (145ms)
+const TEMA_URGENT = {
+  tempo: 145,
+  notes: [
+    [880.00, 329.63, 110.00], [0,      0, 164.81], [880.00, 329.63, 110.00], [987.77, 0, 164.81],
+    [1046.50,349.23, 130.81], [987.77, 0, 196.00], [880.00, 329.63, 110.00], [783.99, 0, 164.81],
+    [830.61, 329.63, 164.81], [987.77, 0, 246.94], [1174.66,415.30, 164.81], [987.77, 0, 246.94],
+    [880.00, 329.63, 110.00], [1046.50,0, 164.81], [1318.51,440.00, 220.00], [0,      0, 164.81]
+  ]
+};
+
+function sintetitzarVeu(freq, tipus, volum, durada, now) {
+  if (!freq || freq <= 0) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = tipus;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(volum, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + durada);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + durada + 0.02);
+}
+
+function obtenirTemaActual() {
+  const alMenu = !$("menuScreen").classList.contains("hidden");
+  if (alMenu) return TEMA_MENU;
+  if (mode === "joc" && enPartida && segons <= 15) return TEMA_URGENT;
+  return TEMA_JOC;
+}
+
+function bucleMusical() {
+  if (!musicaActiva) return;
+
+  // Si està pausat o amb un modal obert, espera sense avançar
+  const modalObert = $("pauseModal").classList.contains("active") || $("endModal").classList.contains("active");
+  if (pausat || modalObert) {
+    musicaTimer = setTimeout(bucleMusical, 250);
+    return;
+  }
+
+  const tema = obtenirTemaActual();
   try {
     if (!audioCtx) audioCtx = new AudioCtx();
     if (audioCtx.state === "suspended") audioCtx.resume();
-    const freq = MELODIA[notaIndex % MELODIA.length];
-    notaIndex++;
-    if (freq > 0) {
+
+    if (audioCtx.state === "running") {
+      const [fMelodia, fAcord, fBaix] = tema.notes[pasMusica % tema.notes.length];
       const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.035, now); // Volum suau perquè no molesti
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.3);
+      const dur = (tema.tempo / 1000) * 1.15;
+
+      // Veu 1: Melodia principal (ona triangle càlida)
+      sintetitzarVeu(fMelodia, "triangle", 0.042, dur, now);
+      // Veu 2: Acompanyament harmònic suau (ona sinus)
+      sintetitzarVeu(fAcord, "sine", 0.022, dur * 1.3, now);
+      // Veu 3: Línia de baix rítmica (ona triangle greu)
+      sintetitzarVeu(fBaix, "triangle", 0.048, dur * 0.9, now);
+
+      pasMusica++;
     }
   } catch (e) {}
+
+  musicaTimer = setTimeout(bucleMusical, tema.tempo);
 }
 
 function arrencarMusica() {
-  if (musicaInterval) clearInterval(musicaInterval);
-  musicaInterval = setInterval(tocarNotaFons, 320);
+  clearTimeout(musicaTimer);
+  bucleMusical();
 }
 
 $("btnMusic").addEventListener("click", () => {
@@ -1288,14 +1351,13 @@ $("btnMusic").addEventListener("click", () => {
   $("btnMusic").textContent = musicaActiva ? "🎵 Música" : "🔇 Silenci";
   $("btnMusic").style.opacity = musicaActiva ? "1" : "0.65";
   if (musicaActiva) arrencarMusica();
+  else clearTimeout(musicaTimer);
 });
 
-// Arrenca la música en clicar qualsevol botó d'inici del menú
-["startGameBtn", "startFreeBtn", "menuTutBtn"].forEach(id => {
-  $(id).addEventListener("click", () => {
-    if (musicaActiva) arrencarMusica();
-  });
-});
+// Els navegadors exigeixen un primer clic de l'usuari per desbloquejar l'àudio
+document.addEventListener("pointerdown", () => {
+  if (musicaActiva && !musicaTimer) arrencarMusica();
+}, { once: true });
 // Inicialitzar rànquing en arrencar
 renderRanking();
 </script>
